@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thiệp Tốt Nghiệp Cinematic Vô Cực</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(180deg, #020824, #020824 60%, #041d4a 100%);
+      overflow: hidden;
+      color: #fff;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+    }
+
+    /* ===== CARD ===== */
+    .card {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      width: 360px;
+      max-width: 90vw;
+      padding: 32px 28px 36px;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(16px);
+      border-radius: 22px;
+      box-shadow: 0 0 40px rgba(0, 150, 255, 0.25);
+      z-index: 5;
+      text-align: center;
+      overflow: hidden;
+      opacity: 0;
+      transition: all 1s ease;
+    }
+
+    .card.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* ánh sáng phản chiếu mặt nước */
+    .card::after {
+      content: "";
+      position: absolute;
+      left: -20%;
+      bottom: -35%;
+      width: 140%;
+      height: 60%;
+      background: radial-gradient(ellipse at center, rgba(0,180,255,0.35), transparent 70%);
+      filter: blur(20px);
+      animation: waterGlow 6s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes waterGlow {
+      0% { transform: translateY(0); opacity: 0.4; }
+      100% { transform: translateY(-12px); opacity: 0.7; }
+    }
+
+    .cap {
+      width: 46px;
+      height: 46px;
+      background: #ffcc55;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+      box-shadow: 0 0 18px rgba(255,200,80,0.7);
+    }
+
+    .cap svg {
+      width: 26px; height: 26px;
+      fill: #1b2b5f;
+    }
+
+    .school {
+      font-size: 15px;
+      letter-spacing: 2px;
+      color: #7fd0ff;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .name {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-shadow: 0 0 12px rgba(120,200,255,0.6);
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #cddfff;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .info {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      color: #e6f2ff;
+      margin-bottom: 22px;
+    }
+
+    .info span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ffcf6b, #ffb300);
+      color: #1a2b55;
+      padding: 12px 26px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 14px;
+      box-shadow: 0 0 25px rgba(255,200,100,0.6);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 35px rgba(255,220,120,0.9);
+    }
+
+    /* ===== ENVELOPE EFFECT ===== */
+    .envelope-wrapper {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 380px;
+      max-width: 90vw;
+      height: 260px;
+      z-index: 6;
+      perspective: 1000px;
+      transition: opacity 1s ease;
+    }
+
+    .envelope {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .env-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #1e2b55, #0e1838);
+      border-radius: 18px;
+      box-shadow: 0 0 40px rgba(0,120,255,0.4);
+      z-index: 1;
+    }
+
+    .env-front {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #243a7a, #13255a);
+      border-radius: 18px;
+      z-index: 3;
+      clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%);
+    }
+
+    .env-flap {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 60%;
+      background: linear-gradient(145deg, #3a5cff, #1b2b6a);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 1s ease;
+      z-index: 4;
+    }
+
+    .env-card {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      width: 320px;
+      height: 200px;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(14px);
+      border-radius: 16px;
+      box-shadow: 0 0 25px rgba(0,160,255,0.4);
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #dff2ff;
+      font-weight: 600;
+      font-size: 16px;
+      transition: all 1.2s ease;
+    }
+
+    .env-card.pull {
+      transform: translate(-50%, -220px) scale(1.05);
+    }
+
+    .envelope-wrapper.open .env-flap {
+      transform: rotateX(180deg);
+    }
+
+    .envelope-wrapper.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* tuyết */
+    .snowflake {
+      position: fixed;
+      top: -10px;
+      color: white;
+      font-size: 12px;
+      pointer-events: none;
+      animation: fallSnow linear infinite;
+      opacity: 0.8;
+    }
+
+    @keyframes fallSnow {
+      to { transform: translateY(110vh) translateX(-60px); }
+    }
+
+  </style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<!-- ===== ENVELOPE ===== -->
+<div class="envelope-wrapper" id="envelopeWrapper">
+  <div class="envelope">
+    <div class="env-back"></div>
+    <div class="env-card" id="envCard">Nhấn để mở thiệp 💌</div>
+    <div class="env-front"></div>
+    <div class="env-flap"></div>
+  </div>
+</div>
+
+<!-- ===== CARD ===== -->
+<div class="card" id="card">
+  <div class="cap">
+    <svg viewBox="0 0 64 64"><path d="M32 4L2 20l30 16 30-16L32 4zm0 20L12 20l20-10 20 10-20 10zm20 6v12c0 4.4-9 10-20 10S12 46.4 12 42V30l20 10 20-10z"/></svg>
+  </div>
+  <div class="school">TRƯỜNG THCS XUÂN HÒA</div>
+  <div class="name">DƯƠNG MINH HIẾU</div>
+  <div class="subtitle">Trân trọng kính mời bạn đến tham dự lễ tốt nghiệp</div>
+  <div class="info">
+    <span>⏰ 10:00 - 08/02/2026</span>
+    <span>📍 Lễ tốt nghiệp - Trường THCS Xuân Hòa</span>
+  </div>
+  <button class="btn" id="confirmBtn">XÁC NHẬN THAM DỰ</button>
+</div>
+
+<script>
+// ================= CANVAS BACKGROUND =================
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+let w, h;
+function resize() {
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ----- STARS -----
+const stars = Array.from({length: 180}, () => ({
+  x: Math.random() * w,
+  y: Math.random() * h,
+  r: Math.random() * 1.5 + 0.5,
+  tw: Math.random() * 0.05 + 0.01
+}));
+
+// ----- SHOOTING STARS -----
+const shootingStars = [];
+function spawnShootingStar() {
+  shootingStars.push({
+    x: Math.random() * w,
+    y: Math.random() * h * 0.3,
+    vx: -8 - Math.random() * 6,
+    vy: 6 + Math.random() * 4,
+    life: 0,
+    maxLife: 40 + Math.random() * 20
+  });
+}
+setInterval(spawnShootingStar, 450);
+
+// ----- OCEAN WAVES -----
+const waves = [
+  { amp: 20, len: 200, speed: 0.015, y: h * 0.6, phase: 0, color: 'rgba(0,80,200,0.25)' },
+  { amp: 30, len: 160, speed: 0.02,  y: h * 0.65, phase: 0, color: 'rgba(0,100,220,0.3)' },
+  { amp: 40, len: 140, speed: 0.025, y: h * 0.7, phase: 0, color: 'rgba(0,120,255,0.35)' }
+];
+
+function drawWaves() {
+  waves.forEach(wave => {
+    wave.phase += wave.speed;
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    for (let x = 0; x <= w; x += 10) {
+      const y = wave.y + Math.sin((x / wave.len) + wave.phase) * wave.amp;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fillStyle = wave.color;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    for (let x = 0; x <= w; x += 10) {
+      const y = wave.y + 30 + Math.sin((x / wave.len) + wave.phase) * wave.amp * 0.6;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(0,160,255,0.08)';
+    ctx.fill();
+  });
+}
+
+// ----- FIREWORKS -----
+const fireworks = [];
+function spawnFirework() {
+  const x = Math.random() * w;
+  const y = Math.random() * h * 0.5;
+  const colors = ['#ffcc66','#66ccff','#ff6699','#99ffcc','#ffffff'];
+  const color = colors[Math.floor(Math.random()*colors.length)];
+  for (let i = 0; i < 70; i++) {
+    fireworks.push({
+      x, y,
+      vx: Math.cos((Math.PI * 2 / 70) * i) * (2 + Math.random() * 4),
+      vy: Math.sin((Math.PI * 2 / 70) * i) * (2 + Math.random() * 4),
+      life: 0,
+      maxLife: 70,
+      color
+    });
+  }
+}
+
+// ----- SNOW -----
+function createSnow() {
+  const snow = document.createElement('div');
+  snow.className = 'snowflake';
+  snow.textContent = '❄';
+  snow.style.left = Math.random() * window.innerWidth + 'px';
+  snow.style.animationDuration = (6 + Math.random() * 6) + 's';
+  snow.style.fontSize = (10 + Math.random() * 10) + 'px';
+  document.body.appendChild(snow);
+  setTimeout(() => snow.remove(), 12000);
+}
+setInterval(createSnow, 120);
+
+// ================= DRAW LOOP =================
+function animate() {
+  ctx.clearRect(0, 0, w, h);
+
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, '#010824');
+  grad.addColorStop(0.6, '#021235');
+  grad.addColorStop(1, '#04215a');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  stars.forEach(s => {
+    s.r += s.tw;
+    if (s.r > 2 || s.r < 0.5) s.tw *= -1;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = 'white';
+    ctx.fill();
+  });
+
+  shootingStars.forEach((st, i) => {
+    st.x += st.vx;
+    st.y += st.vy;
+    st.life++;
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(st.x, st.y);
+    ctx.lineTo(st.x - st.vx * 3, st.y - st.vy * 3);
+    ctx.stroke();
+    if (st.life > st.maxLife) shootingStars.splice(i, 1);
+  });
+
+  drawWaves();
+
+  fireworks.forEach((f, i) => {
+    f.x += f.vx;
+    f.y += f.vy;
+    f.life++;
+    ctx.fillStyle = f.color;
+    ctx.globalAlpha = 1 - f.life / f.maxLife;
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    if (f.life > f.maxLife) fireworks.splice(i, 1);
+  });
+
+  requestAnimationFrame(animate);
+}
+animate();
+
+// ================= ENVELOPE INTERACTION =================
+const envelopeWrapper = document.getElementById('envelopeWrapper');
+const envCard = document.getElementById('envCard');
+const card = document.getElementById('card');
+
+envCard.addEventListener('click', () => {
+  envelopeWrapper.classList.add('open');
+  envCard.classList.add('pull');
+
+  // sau khi rút thiệp ra
+  setTimeout(() => {
+    envelopeWrapper.classList.add('fade-out');
+    card.classList.add('show');
+
+    // pháo hoa chào mừng
+    for (let i = 0; i < 6; i++) {
+      setTimeout(spawnFirework, i * 300);
+    }
+  }, 1200);
+});
+
+// ================= CARD BUTTON =================
+const confirmBtn = document.getElementById('confirmBtn');
+confirmBtn.addEventListener('click', () => {
+  for (let i = 0; i < 4; i++) {
+    setTimeout(spawnFirework, i * 300);
+  }
+});
+</script>
+
+</body>
+</html>
